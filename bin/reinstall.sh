@@ -58,9 +58,9 @@ print-finish
 "${base_dir}/bin/clear-cache.sh" "${install_dir}"
 
 print-status Login to site...
+cookies=$(mktemp)
 OTP=$("${install_dir}/vendor/bin/drush" user:login --uri="${civi_domain}" --no-browser --yes)
-tmp_file=$(mktemp)
-curl -LsS -o /dev/null --cookie-jar "${tmp_file}" "${OTP}"
+curl-get "${OTP}" /dev/null --cookie-jar "${cookies}"
 print-finish
 
 print-finish CiviCRM reinstalled!
