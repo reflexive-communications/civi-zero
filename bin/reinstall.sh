@@ -13,6 +13,7 @@
 
 # Strict mode
 set -eufo pipefail
+shopt -s inherit_errexit
 IFS=$'\n\t'
 
 # Include library
@@ -50,17 +51,26 @@ else
     GENCODE_CONFIG_TEMPLATE="${config_template}" "${install_dir}/vendor/civicrm/civicrm-core/bin/setup.sh" -se
     print-finish
 fi
-# Re-enable core extensions, sample data installation disables them
+
+# Re-enable core extensions and synchronize CMS users, sample data installation erases all civi tables
 print-header Re-enable core extensions...
 sudo -u www-data cv ext:enable --no-interaction --cwd="${install_dir}" "${civi_extensions[@]}"
+print-finish
+print-header Synchronize CMS users...
+sudo -u www-data cv cli --no-interaction --cwd="${install_dir}" <<<"CRM_Utils_System::synchronizeUsersIfAllowed()"
 print-finish
 
 "${base_dir}/bin/clear-cache.sh" "${install_dir}"
 
 print-status Login to site...
+cookies=$(mktemp)
 OTP=$("${install_dir}/vendor/bin/drush" user:login --uri="${civi_domain}" --no-browser --yes)
-tmp_file=$(mktemp)
-curl -LsS -o /dev/null --cookie-jar "${tmp_file}" "${OTP}"
+response=$(curl-get "${OTP}" /dev/stdout --cookie-jar "${cookies}")
+if ! grep -qs '^<!DOCTYPE html>' <<<"${response}"; then
+    print-error Not HTML response from login page
+    echo "${response}"
+    exit 1
+fi
 print-finish
 
 print-finish CiviCRM reinstalled!

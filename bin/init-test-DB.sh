@@ -10,6 +10,7 @@
 
 # Strict mode
 set -eufo pipefail
+shopt -s inherit_errexit
 IFS=$'\n\t'
 
 # Include library
