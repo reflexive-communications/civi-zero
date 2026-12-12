@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "163b447cf96b650dc48c7ced50dcd675",
+    "content-hash": "f3f0c31c373f930464b2ca85fe9577e6",
     "packages": [
         {
             "name": "adrienrn/php-mimetyper",
@@ -13408,7 +13408,7 @@
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
-        "php": "8.2.*",
+        "php": "8.2.* | 8.4.*",
         "ext-bcmath": "*",
         "ext-curl": "*",
         "ext-dom": "*",
